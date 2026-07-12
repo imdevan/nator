@@ -2,23 +2,31 @@
 # ================================================================================
 set shell := ["zsh", "-cu"]
 
-PACKAGE := "go-cli-template"
+PACKAGE := "go-cli-simple"
 PACKAGE_BIN := "./bin/" + PACKAGE
 PACKAGE_CMD := "./cmd/" + PACKAGE
 
 cli_docs := "bin/go-cli-docs"
 cli_pack := "bin/go-cli-package"
 
+# Install and cache docs tool
+#   Get the version 
+#   Print the version 
+#   Get the package
 _install-docs:
 	@if [ ! -f ./bin/go-cli-docs ]; then \
-		echo "📥 Installing go-cli-docs..."; \
-		GOBIN="{{justfile_directory()}}/bin" "$(go env GOROOT)/bin/go" install github.com/imdevan/go-cli-docs/cmd/go-cli-docs@latest; \
+		version=$("$(go env GOROOT)/bin/go" list -m github.com/imdevan/go-cli-docs@latest | cut -d' ' -f2); \
+		echo "📥 Installing go-cli-docs ($version)..."; \
+		GOBIN="{{justfile_directory()}}/bin" "$(go env GOROOT)/bin/go" install github.com/imdevan/go-cli-docs/cmd/go-cli-docs@$version; \
 	fi
 
+# Install and cache package tool
+#   Same flow as above
 _install-pack:
 	@if [ ! -f ./bin/go-cli-package ]; then \
-		echo "📥 Installing go-cli-package..."; \
-		GOBIN="{{justfile_directory()}}/bin" "$(go env GOROOT)/bin/go" install github.com/imdevan/go-cli-package/cmd/go-cli-package@latest; \
+		version=$("$(go env GOROOT)/bin/go" list -m github.com/imdevan/go-cli-package@latest | cut -d' ' -f2); \
+		echo "📥 Installing go-cli-package ($version)..."; \
+		GOBIN="{{justfile_directory()}}/bin" "$(go env GOROOT)/bin/go" install github.com/imdevan/go-cli-package/cmd/go-cli-package@$version; \
 	fi
 
 
