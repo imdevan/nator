@@ -4,12 +4,8 @@ const apiReference = {
   label: 'API Reference',
   items: [
     { label: 'app', link: '/api/app' },
-    { label: 'config', link: '/api/config' },
-    { label: 'domain', link: '/api/domain' },
     { label: 'errors', link: '/api/errors' },
-    { label: 'ui', link: '/api/ui' },
     { label: 'utils', link: '/api/utils' },
-    { label: 'workflow', link: '/api/workflow' },
     {
       label: 'Adapters',
       items: [],
@@ -18,18 +14,10 @@ const apiReference = {
 };
 
 const sidebar = [
-  { label: 'go-cli-template', link: '/' },
+  { label: 'go-cli-simple', link: '/' },
   { label: 'Install', link: '/install' },
   { label: 'Commands', items: [
-    { label: 'go-cli-template', link: '/commands/go-cli-template' },
-    { label: 'completion', link: '/commands/completion' },
-    {
-      label: 'config',
-      items: [
-        { label: 'config', link: '/commands/config' },
-        { label: 'config init', link: '/commands/config-init' },
-      ],
-    },
+    { label: 'go-cli-simple', link: '/commands/go-cli-simple' },
 
   ] },
   { label: 'Configuration', link: '/configuration' },
