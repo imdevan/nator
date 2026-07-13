@@ -1,49 +1,306 @@
-/* Bookstore-inspired theme for go-cli-simple documentation */
+/* ============================================================
+   NATOR — Terminator: Judgment Day (1991) Theme
+   Machine vision. Red eye. Chrome future.
+   ============================================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+/* ============================================================
+   CSS Custom Properties — Design Tokens
+   ============================================================ */
 :root {
   --border-width: 1px;
-  --roundness: 6px;
+  --roundness: 2px; /* sharp, machine-like corners */
+
+  /* Terminator palette */
+  --t-red:         #cc0000;
+  --t-red-bright:  #ff1a1a;
+  --t-red-dim:     #660000;
+  --t-red-glow:    rgba(204, 0, 0, 0.25);
+  --t-red-faint:   rgba(204, 0, 0, 0.08);
+  --t-green:       #39ff14; /* phosphor CRT green */
+  --t-green-dim:   #1a7a00;
+  --t-chrome:      #a8b8c8;
+  --t-chrome-dim:  #5a6a78;
+  --t-black:       #060608;
+  --t-near-black:  #0a0c0f;
+  --t-dark:        #111418;
+  --t-mid:         #1a1e24;
+  --t-border:      #2a3040;
+  --t-text:        #c8d4e0;
+  --t-text-dim:    #7a8a98;
 }
 
-/* Force accent colors to override Starlight defaults */
+/* ============================================================
+   Starlight Color Override — Dark (Primary)
+   ============================================================ */
 :root,
+:root[data-theme='dark'] {
+  /* Backgrounds */
+  --sl-color-bg:             var(--t-near-black);
+  --sl-color-bg-nav:         var(--t-black);
+  --sl-color-bg-sidebar:     var(--t-black);
+  --sl-color-bg-inline-code: var(--t-dark);
+
+  /* Text */
+  --sl-color-text:           var(--t-text);
+  --sl-color-text-accent:    var(--t-red-bright);
+  --sl-color-gray-1:         #e0eaf4;
+  --sl-color-gray-2:         #b0c0d0;
+  --sl-color-gray-3:         var(--t-chrome);
+  --sl-color-gray-4:         var(--t-chrome-dim);
+  --sl-color-gray-5:         #3a4555;
+  --sl-color-gray-6:         var(--t-mid);
+  --sl-color-gray-7:         var(--t-dark);
+
+  /* Accent — terminator red */
+  --sl-color-accent-low:     var(--t-red-dim);
+  --sl-color-accent:         var(--t-red);
+  --sl-color-accent-high:    var(--t-red-bright);
+
+  /* Hairlines */
+  --sl-color-hairline:       var(--t-border);
+  --sl-color-hairline-light: #1e2530;
+
+  /* White */
+  --sl-color-white:          #e8f0f8;
+  --sl-color-black:          var(--t-black);
+
+  /* Typography */
+  --sl-font: 'Rajdhani', 'Share Tech Mono', monospace;
+  --sl-font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --sl-font-system: 'Rajdhani', sans-serif;
+
+  /* Shadows with red glow */
+  --sl-shadow-sm: 0 1px 4px rgba(0,0,0,0.6), 0 0 8px var(--t-red-glow);
+  --sl-shadow-md: 0 2px 12px rgba(0,0,0,0.8), 0 0 16px var(--t-red-glow);
+  --sl-shadow-lg: 0 4px 24px rgba(0,0,0,0.9), 0 0 32px var(--t-red-glow);
+}
+
+/* Light mode — still dark, slightly warmer chrome */
 :root[data-theme='light'] {
-  /* custom colors here */
+  --sl-color-bg:             #0e1218;
+  --sl-color-bg-nav:         #080a0d;
+  --sl-color-bg-sidebar:     #080a0d;
+  --sl-color-bg-inline-code: #161c24;
+
+  --sl-color-text:           #c0ccd8;
+  --sl-color-text-accent:    var(--t-red-bright);
+  --sl-color-gray-1:         #d8e4f0;
+  --sl-color-gray-2:         #a0b4c8;
+  --sl-color-gray-3:         var(--t-chrome);
+  --sl-color-gray-4:         var(--t-chrome-dim);
+  --sl-color-gray-5:         #3a4555;
+  --sl-color-gray-6:         #1a2030;
+  --sl-color-gray-7:         #0e1420;
+
+  --sl-color-accent-low:     var(--t-red-dim);
+  --sl-color-accent:         var(--t-red);
+  --sl-color-accent-high:    var(--t-red-bright);
+
+  --sl-color-hairline:       #1e2a38;
+  --sl-color-hairline-light: #131c28;
+
+  --sl-font: 'Rajdhani', 'Share Tech Mono', monospace;
+  --sl-font-mono: 'Share Tech Mono', 'Courier New', monospace;
 }
 
-:root[data-theme='dark'] {
-  /* custom dark theme colors here */
+/* ============================================================
+   Global Base — Machine Body
+   ============================================================ */
+body {
+  font-family: 'Rajdhani', 'Share Tech Mono', monospace;
+  background-color: var(--t-near-black);
+  color: var(--t-text);
+  letter-spacing: 0.02em;
 }
 
-/* COlor variable overrides go here */
-/* Light mode */
-:root {
+/* CRT scanline overlay on the full page */
+body::before {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
 }
 
-/* Dark mode */
-:root[data-theme='dark'] {
+/* ============================================================
+   Typography — Terminator HUD
+   ============================================================ */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Orbitron', 'Rajdhani', monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-text);
 }
 
-
-:root:not([data-theme='dark']) tr:hover {
-  background: var(--sl-color-bg-inline-code) !important;
+h1 {
+  color: var(--t-red-bright);
+  text-shadow:
+    0 0 8px var(--t-red-bright),
+    0 0 24px var(--t-red-dim),
+    0 0 48px rgba(204, 0, 0, 0.3);
+  font-size: 2rem;
+  position: relative;
 }
 
-:root:not([data-theme='dark']) blockquote {
-  background: var(--sl-color-bg-inline-code) !important;
-  border-left-color: var(--sl-color-accent) !important;
-  color: var(--sl-color-gray-3) !important;
+/* Red underline bar on H1 */
+h1::after {
+  content: '';
+  display: block;
+  margin-top: 0.4rem;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--t-red-bright) 0%,
+    var(--t-red) 40%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px var(--t-red);
 }
 
+h2 {
+  color: var(--t-chrome);
+  border-bottom: 1px solid var(--t-border);
+  padding-bottom: 0.4rem;
+  text-shadow: 0 0 12px rgba(168, 184, 200, 0.3);
+}
 
-/* Code blocks - aged parchment style */
-pre {
+h2::before {
+  content: '// ';
+  color: var(--t-red);
+  opacity: 0.8;
+}
+
+h3 {
+  color: var(--t-chrome);
+  font-size: 1rem;
+}
+
+h3::before {
+  content: '> ';
+  color: var(--t-red-bright);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+:root[data-theme='dark'] h1,
+:root[data-theme='dark'] h2,
+:root[data-theme='dark'] h3,
+:root[data-theme='dark'] h4,
+:root[data-theme='dark'] h5,
+:root[data-theme='dark'] h6 {
+  color: inherit;
+}
+
+/* ============================================================
+   Header — Mission Control Bar
+   ============================================================ */
+header {
+  background: var(--t-black) !important;
+  border-bottom: 1px solid var(--t-red-dim) !important;
+  box-shadow: 0 2px 16px rgba(204, 0, 0, 0.2) !important;
+}
+
+/* Site title glow */
+header .site-title,
+header [rel~="home"] {
+  font-family: 'Orbitron', monospace !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--t-red-bright) !important;
+  text-shadow: 0 0 10px var(--t-red-bright), 0 0 30px var(--t-red-dim) !important;
+}
+
+/* ============================================================
+   Sidebar — Mission Objective List
+   ============================================================ */
+.sidebar,
+[class*="sidebar"] > nav,
+nav.sidebar {
+  background: var(--t-black) !important;
+  border-right: 1px solid var(--t-red-dim) !important;
+}
+
+/* Sidebar section labels */
+.group-label span,
+[class*="group-label"] {
+  font-family: 'Orbitron', monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  color: var(--t-red) !important;
+  opacity: 0.9;
+}
+
+/* Nav links */
+nav a {
   border-radius: var(--roundness);
-  border: var(--border-width) solid var(--sl-color-hairline) !important;
-  box-shadow: var(--sl-shadow-md);
+  font-family: 'Rajdhani', monospace;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--t-chrome-dim) !important;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  border-left: 2px solid transparent;
+  padding: 0.4rem 0.75rem !important;
 }
 
-/* Expressive code block overrides: styling directly on header and pre instead of the parent frame */
+nav a:hover {
+  color: var(--t-chrome) !important;
+  background-color: var(--t-red-faint) !important;
+  border-left-color: var(--t-red) !important;
+}
+
+nav a[aria-current='page'] {
+  background-color: rgba(102, 0, 0, 0.3) !important;
+  color: var(--t-red-bright) !important;
+  border-left: 2px solid var(--t-red-bright) !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 6px var(--t-red-dim);
+}
+
+:root[data-theme='dark'] nav a {
+  color: var(--t-chrome-dim) !important;
+}
+
+:root[data-theme='dark'] nav a:hover {
+  color: var(--t-chrome) !important;
+}
+
+:root[data-theme='dark'] nav a[aria-current='page'] {
+  color: var(--t-red-bright) !important;
+}
+
+/* ============================================================
+   Main Content
+   ============================================================ */
+main {
+  background: var(--t-near-black);
+}
+
+/* ============================================================
+   Code Blocks — Terminal Output
+   ============================================================ */
+pre {
+  font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+  border-radius: var(--roundness);
+  border: 1px solid var(--t-red-dim) !important;
+  box-shadow: 0 0 12px rgba(204, 0, 0, 0.15), inset 0 0 40px rgba(0,0,0,0.4) !important;
+  background: #050709 !important;
+  position: relative;
+}
+
+/* Expressive code frame */
 .expressive-code .frame {
   border: none !important;
   box-shadow: none !important;
@@ -51,212 +308,276 @@ pre {
 }
 
 .expressive-code figcaption.header:not(:empty) {
-  border: var(--border-width) solid var(--sl-color-hairline) !important;
+  font-family: 'Share Tech Mono', monospace !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  border: 1px solid var(--t-red-dim) !important;
+  border-bottom: 1px solid var(--t-border) !important;
   border-radius: var(--roundness) var(--roundness) 0 0 !important;
+  background: #0d0f14 !important;
+  color: var(--t-red) !important;
+  padding: 0.4rem 1rem !important;
 }
 
 .expressive-code figcaption.header:empty {
   display: none !important;
 }
 
-/* Standalone pre (when there is no header) */
 .expressive-code pre {
-  border: var(--border-width) solid var(--sl-color-hairline) !important;
+  font-family: 'Share Tech Mono', monospace !important;
+  border: 1px solid var(--t-red-dim) !important;
   border-radius: var(--roundness) !important;
-  box-shadow: var(--sl-shadow-md) !important;
+  box-shadow: 0 0 16px rgba(204, 0, 0, 0.12) !important;
+  background: #050709 !important;
 }
 
-/* Pre when preceded by a header */
 .expressive-code figcaption.header:not(:empty) + pre {
   border-top: none !important;
   border-radius: 0 0 var(--roundness) var(--roundness) !important;
 }
 
-/* Ensure code blocks have borders on all sides */
 pre code {
   display: block;
+  font-family: 'Share Tech Mono', monospace !important;
+  color: var(--t-green) !important;
+  text-shadow: 0 0 4px rgba(57, 255, 20, 0.3);
 }
 
-/* Inline code - subtle highlight */
+/* ── Expressive Code token overrides ────────────────────────────────────────
+   EC injects `color: var(--0)` per-span from its own stylesheet.
+   Our `!important` here beats EC's non-important rule, forcing the
+   Terminator palette regardless of whatever built-in theme EC loaded.   */
+
+/* All tokens default to phosphor green */
+.expressive-code pre code span {
+  color: #39ff14 !important;
+  text-shadow: 0 0 3px rgba(57, 255, 20, 0.25) !important;
+}
+
+/* Keywords / storage / control — danger red */
+.expressive-code pre code span[style*="#C792EA"],
+.expressive-code pre code span[style*="#c792ea"],
+.expressive-code pre code span[style*="#89DDFF"],
+.expressive-code pre code span[style*="#89ddff"],
+.expressive-code pre code span[style*="#82AAFF"],
+.expressive-code pre code span[style*="#82aaff"],
+.expressive-code pre code span[style*="#F78C6C"],
+.expressive-code pre code span[style*="#f78c6c"] {
+  color: #ff1a1a !important;
+  text-shadow: 0 0 5px rgba(255, 26, 26, 0.4) !important;
+}
+
+/* Strings — amber */
+.expressive-code pre code span[style*="#ECC48D"],
+.expressive-code pre code span[style*="#ecc48d"],
+.expressive-code pre code span[style*="#C3E88D"],
+.expressive-code pre code span[style*="#c3e88d"],
+.expressive-code pre code span[style*="#D9F5DD"],
+.expressive-code pre code span[style*="#d9f5dd"] {
+  color: #e8a838 !important;
+  text-shadow: 0 0 4px rgba(232, 168, 56, 0.3) !important;
+}
+
+/* Comments — dim steel */
+.expressive-code pre code span[style*="#637777"],
+.expressive-code pre code span[style*="#919F9F"],
+.expressive-code pre code span[style*="#919f9f"],
+.expressive-code pre code span[style*="#546E7A"],
+.expressive-code pre code span[style*="#546e7a"] {
+  color: #3a4555 !important;
+  text-shadow: none !important;
+  font-style: italic !important;
+}
+
+/* Numbers / constants — light red */
+.expressive-code pre code span[style*="#F78C6C"],
+.expressive-code pre code span[style*="#f78c6c"],
+.expressive-code pre code span[style*="#FF5370"],
+.expressive-code pre code span[style*="#ff5370"] {
+  color: #ff6666 !important;
+  text-shadow: 0 0 4px rgba(255, 102, 102, 0.3) !important;
+}
+
+
+/* Inline code */
 code:not(pre code) {
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-  font-size: 0.9em;
-  background: var(--sl-color-bg-inline-code);
-  border: 1px solid var(--sl-color-hairline-light);
+  font-family: 'Share Tech Mono', monospace !important;
+  padding: 0.15em 0.45em;
+  border-radius: 2px;
+  font-size: 0.88em;
+  background: #0d0f14;
+  border: 1px solid var(--t-red-dim);
+  color: var(--t-red-bright);
+  text-shadow: 0 0 4px var(--t-red-dim);
 }
 
-/* Tables - classic ledger style */
+/* ============================================================
+   Tables — Data Matrix
+   ============================================================ */
 .sl-markdown-content table {
   display: table;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  border: var(--border-width) solid var(--sl-color-hairline);
+  border: 1px solid var(--t-red-dim);
   border-radius: var(--roundness);
   overflow: hidden;
-  box-shadow: var(--sl-shadow-sm);
+  box-shadow: 0 0 12px rgba(204, 0, 0, 0.1);
+  font-family: 'Share Tech Mono', monospace;
 }
 
 .sl-markdown-content th {
-  background: var(--sl-color-bg-nav);
-  font-weight: 600;
+  background: #0d0f14;
+  color: var(--t-red) !important;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.85em;
-  letter-spacing: 0.05em;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
   padding: 0.85rem 1rem;
-  border-bottom: 2px solid var(--sl-color-hairline);
+  border-bottom: 1px solid var(--t-red-dim);
 }
 
 .sl-markdown-content td {
-  padding: 0.75rem 1rem;
-  border-top: var(--border-width) solid var(--sl-color-hairline-light);
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--t-border);
+  color: var(--t-chrome);
 }
 
 .sl-markdown-content tr:hover {
-  background: var(--sl-color-bg-inline-code);
+  background: rgba(204, 0, 0, 0.06);
 }
 
-/* Links - warm hover effect */
+:root:not([data-theme='dark']) tr:hover {
+  background: rgba(204, 0, 0, 0.06) !important;
+}
+
+/* ============================================================
+   Links
+   ============================================================ */
 a {
+  color: var(--t-red) !important;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  transition: color 0.15s ease, text-shadow 0.15s ease;
 }
 
 a:hover {
-  color: var(--sl-color-accent-high);
-  text-decoration-color: var(--sl-color-accent-high);
+  color: var(--t-red-bright) !important;
+  text-shadow: 0 0 6px var(--t-red-dim);
+  text-decoration-color: var(--t-red-bright);
 }
 
-/* Navigation - library catalog feel */
-nav a {
-  border-radius: var(--roundness);
-  transition: background-color 0.2s ease, color 0.2s ease;
-  padding: 0.5rem 0.75rem;
-}
-
+/* Keep nav link colors from the nav rules above */
+nav a,
 nav a:hover {
-  background-color: var(--sl-color-bg-inline-code);
+  text-decoration: none !important;
 }
 
-nav a[aria-current='page'] {
-  background-color: var(--sl-color-accent-low);
-  color: var(--sl-color-white);
-  font-weight: 600 !important;
-}
-
-:root[data-theme='dark'] nav a[aria-current='page'] {
-  background-color: var(--sl-color-accent-low);
-  color: var(--sl-color-white);
-  font-weight: 600 !important;
-}
-
-/* Blockquotes - margin notes style */
+/* ============================================================
+   Blockquotes — System Alert
+   ============================================================ */
 blockquote {
-  border-left: 3px solid var(--sl-color-accent);
-  padding-left: 1.5rem;
-  margin-left: 0;
-  font-style: italic;
-  color: var(--sl-color-gray-3);
-  background: var(--sl-color-bg-inline-code);
-  padding: 1rem 1rem 1rem 1.5rem;
+  border-left: 3px solid var(--t-red) !important;
   border-radius: 0 var(--roundness) var(--roundness) 0;
+  padding: 1rem 1.25rem 1rem 1.5rem;
+  margin-left: 0;
+  font-style: normal;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.92em;
+  color: var(--t-chrome) !important;
+  background: rgba(204, 0, 0, 0.06) !important;
+  border: 1px solid var(--t-red-dim);
+  border-left: 3px solid var(--t-red) !important;
+  box-shadow: inset 0 0 20px rgba(204, 0, 0, 0.05);
 }
 
-/* Cards and containers - book cover style */
-.card, .sl-container {
-  border-radius: var(--roundness);
-  border: var(--border-width) solid var(--sl-color-hairline-light);
+:root:not([data-theme='dark']) blockquote {
+  background: rgba(204, 0, 0, 0.06) !important;
+  border-left-color: var(--t-red) !important;
+  color: var(--t-chrome) !important;
 }
 
-/* Better spacing for API docs */
-.api-section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: var(--border-width) solid var(--sl-color-hairline-light);
-}
-
-/* Header - bookstore sign aesthetic */
-header {
-  border-bottom: var(--border-width) solid var(--sl-color-hairline);
-  background: var(--sl-color-bg-nav);
-}
-
-/* Search - card catalog style */
-.search-input {
-  border-radius: var(--roundness);
-  border: var(--border-width) solid var(--sl-color-hairline);
-  background: var(--sl-color-bg);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.search-input:focus {
-  border-color: var(--sl-color-accent);
-  box-shadow: 0 0 0 3px var(--sl-color-accent-low);
-  outline: none;
-}
-
-/* Buttons - warm interactive style */
+/* ============================================================
+   Buttons — Tactical Controls
+   ============================================================ */
 button, .button {
-  border-radius: var(--roundness);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  transition: all 0.2s ease;
-  border: var(--border-width) solid var(--sl-color-hairline);
+  font-family: 'Orbitron', monospace !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  border-radius: var(--roundness) !important;
+  border: 1px solid var(--t-red) !important;
+  background: transparent !important;
+  color: var(--t-red-bright) !important;
+  transition: all 0.15s ease !important;
 }
 
 button:hover, .button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--sl-shadow-lg);
-  border-color: var(--sl-color-accent);
+  background: var(--t-red-faint) !important;
+  box-shadow: 0 0 12px var(--t-red-glow) !important;
+  border-color: var(--t-red-bright) !important;
+  color: var(--t-red-bright) !important;
+  transform: none;
 }
 
-/* Content area - warm reading background */
-main {
-  background: var(--sl-color-bg);
+/* ============================================================
+   Search — Target Acquisition
+   ============================================================ */
+.search-input,
+[type='search'] {
+  font-family: 'Share Tech Mono', monospace !important;
+  border-radius: var(--roundness) !important;
+  border: 1px solid var(--t-red-dim) !important;
+  background: #080a0d !important;
+  color: var(--t-chrome) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
-/* Improve heading contrast */
-h1, h2, h3, h4, h5, h6 {
-  color: var(--sl-color-text);
-  font-weight: 600;
+.search-input:focus,
+[type='search']:focus {
+  border-color: var(--t-red) !important;
+  box-shadow: 0 0 0 2px var(--t-red-glow) !important;
+  outline: none !important;
 }
 
-/* Dark mode specific improvements */
-:root[data-theme='dark'] h1,
-:root[data-theme='dark'] h2,
-:root[data-theme='dark'] h3,
-:root[data-theme='dark'] h4,
-:root[data-theme='dark'] h5,
-:root[data-theme='dark'] h6 {
-  color: var(--sl-color-gray-1);
+/* ============================================================
+   Cards
+   ============================================================ */
+.card, .sl-card {
+  border-radius: var(--roundness) !important;
+  border: 1px solid var(--t-red-dim) !important;
+  background: var(--t-dark) !important;
+  box-shadow: 0 0 12px rgba(204, 0, 0, 0.08) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
 
-/* Sidebar text in dark mode */
-:root[data-theme='dark'] .sidebar {
-  color: var(--sl-color-gray-1);
+.card:hover, .sl-card:hover {
+  border-color: var(--t-red) !important;
+  box-shadow: 0 0 20px rgba(204, 0, 0, 0.2) !important;
 }
 
-:root[data-theme='dark'] nav a {
-  color: var(--sl-color-gray-2);
+/* ============================================================
+   Badge / Tag — Status Indicator
+   ============================================================ */
+.badge, .tag, [class*="badge"] {
+  font-family: 'Orbitron', monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  background: var(--t-red-dim) !important;
+  color: var(--t-red-bright) !important;
+  border: 1px solid var(--t-red) !important;
+  padding: 0.2rem 0.5rem !important;
+  border-radius: 2px !important;
+  text-shadow: 0 0 4px var(--t-red-dim) !important;
 }
 
-:root[data-theme='dark'] nav a:hover {
-  color: var(--sl-color-gray-1);
-}
-
-/* Badge/tag styling - bookmarks */
-.badge, .tag {
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-white);
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
-  font-size: 0.85em;
-  font-weight: 500;
-}
-
-/* Remove borders from main content and right sidebar */
+/* ============================================================
+   Remove noisy borders from content panels
+   ============================================================ */
 .main-frame,
 .content-panel,
 .right-sidebar,
@@ -266,33 +587,69 @@ article {
   box-shadow: none !important;
 }
 
-/* Remove borders from "On this page" section */
-.right-sidebar-panel,
-.right-sidebar-container,
-nav[aria-labelledby="starlight__on-this-page"] {
-  box-shadow: none !important;
-}
-
-/* Clean up any container borders */
 .sl-container {
   border: none !important;
 }
 
-/* Active state for "On this page" items */
+/* ============================================================
+   Right Sidebar — Tactical Map
+   ============================================================ */
+.right-sidebar-panel,
+.right-sidebar-container,
+nav[aria-labelledby="starlight__on-this-page"] {
+  box-shadow: none !important;
+  border-left: 1px solid var(--t-border) !important;
+}
+
 .right-sidebar a[aria-current='true'],
-.right-sidebar a[aria-current='page'] {
-  color: var(--sl-color-accent) !important;
-  font-weight: 600 !important;
-  box-shadow: inset 3px 0 0 var(--sl-color-accent) !important;
-}
-
+.right-sidebar a[aria-current='page'],
 :root:not([data-theme='dark']) .right-sidebar a[aria-current='true'],
-:root:not([data-theme='dark']) .right-sidebar a[aria-current='page'] {
-  color: var(--sl-color-accent) !important;
-  box-shadow: inset 3px 0 0 var(--sl-color-accent) !important;
-}
-
+:root:not([data-theme='dark']) .right-sidebar a[aria-current='page'],
 :root[data-theme='dark'] .right-sidebar a[aria-current='true'],
 :root[data-theme='dark'] .right-sidebar a[aria-current='page'] {
-  box-shadow: inset 3px 0 0 var(--sl-color-accent) !important;
+  color: var(--t-red-bright) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 3px 0 0 var(--t-red) !important;
+  text-shadow: 0 0 6px var(--t-red-dim) !important;
+}
+
+/* ============================================================
+   Scrollbar — Chrome Pipe
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--t-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--t-red-dim);
+  border-radius: 1px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-red);
+  box-shadow: 0 0 6px var(--t-red-glow);
+}
+
+/* ============================================================
+   Selection — Targeting Reticle
+   ============================================================ */
+::selection {
+  background: rgba(204, 0, 0, 0.35);
+  color: #fff;
+}
+
+/* ============================================================
+   "On This Page" heading
+   ============================================================ */
+#starlight__on-this-page {
+  font-family: 'Orbitron', monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  color: var(--t-red) !important;
 }
