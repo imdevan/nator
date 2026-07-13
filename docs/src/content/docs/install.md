@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Installation instructions for go-cli-simple
+description: Installation instructions for nator
 ---
 
 

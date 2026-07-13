@@ -14,10 +14,10 @@ const apiReference = {
 };
 
 const sidebar = [
-  { label: 'go-cli-simple', link: '/' },
+  { label: 'nator', link: '/' },
   { label: 'Install', link: '/install' },
   { label: 'Commands', items: [
-    { label: 'go-cli-simple', link: '/commands/go-cli-simple' },
+    { label: 'nator', link: '/commands/nator' },
 
   ] },
   { label: 'Configuration', link: '/configuration' },

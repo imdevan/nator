@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Configuration options for go-cli-simple
+description: Configuration options for nator
 ---
 
 
