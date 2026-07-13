@@ -7,6 +7,7 @@ import (
 
 func newRootCmd() *cobra.Command {
 	var edit bool
+	var force bool
 
 	cmd := &cobra.Command{
 		Use:          "nator [name]",
@@ -16,13 +17,15 @@ func newRootCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app.New()
 			return a.SaveSession(app.SaveSessionOption{
-				Name: args[0],
-				Edit: edit,
+				Name:  args[0],
+				Edit:  edit,
+				Force: force,
 			})
 		},
 	}
 
 	cmd.Flags().BoolVarP(&edit, "edit", "e", false, "Open the config in your editor for refining")
+	cmd.Flags().BoolVarP(&force, "force", "f", false, "Overwrite existing config file if it exists")
 
 	return cmd
 }
@@ -32,4 +35,3 @@ var rootCmd = newRootCmd()
 func Execute() error {
 	return rootCmd.Execute()
 }
-

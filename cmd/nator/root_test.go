@@ -21,4 +21,3 @@ func TestRootCmdNoArgs(t *testing.T) {
 		t.Errorf("expected argument count error, got: %v", err)
 	}
 }
-
