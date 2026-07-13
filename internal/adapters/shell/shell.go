@@ -1,10 +1,10 @@
 package shell
 
 import (
-"fmt"
-"os"
-"path/filepath"
-"strings"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 )
 
 // Adapter handles shell-specific syntax for aliases and functions.
@@ -88,7 +88,7 @@ func DetectShell() string {
 // normalizeShellName normalizes shell names to standard identifiers.
 func normalizeShellName(name string) string {
 	name = strings.ToLower(name)
-	
+
 	// Handle common variations
 	switch {
 	case strings.Contains(name, "bash"):

@@ -38,10 +38,23 @@ type SaveSessionOption struct {
 	Name   string
 	Edit   bool
 	Stdout bool
+	Force  bool
 }
 
 // SaveSession queries the active tmux session and generates a tmuxinator config.
 func (a *App) SaveSession(opt SaveSessionOption) error {
+	if !opt.Stdout {
+		homeDir, err := os.UserHomeDir()
+		if err != nil {
+			return fmt.Errorf("failed to get user home directory: %w", err)
+		}
+		configPath := filepath.Join(homeDir, ".config", "tmuxinator", fmt.Sprintf("%s.yml", opt.Name))
+		if _, err := os.Stat(configPath); err == nil && !opt.Force {
+			fmt.Printf("Tmuxinator profile %q already exists use -f to overwrite -e to edit\n", opt.Name)
+			return nil
+		}
+	}
+
 	// 1. Get current tmux session name
 	sessionName, err := getCurrentSessionName()
 	if err != nil {

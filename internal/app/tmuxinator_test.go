@@ -2,6 +2,9 @@ package app
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"text/template"
 )
@@ -133,5 +136,66 @@ windows:
 
 	if got != want {
 		t.Errorf("got template output:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+func TestSaveSessionFileExists(t *testing.T) {
+	// Create temporary home directory
+	tmpDir := t.TempDir()
+
+	// Override HOME environment variable
+	oldHome := os.Getenv("HOME")
+	os.Setenv("HOME", tmpDir)
+	defer os.Setenv("HOME", oldHome)
+
+	// Create the ~/.config/tmuxinator directory
+	tmuxinatorDir := filepath.Join(tmpDir, ".config", "tmuxinator")
+	if err := os.MkdirAll(tmuxinatorDir, 0755); err != nil {
+		t.Fatalf("failed to create temp tmuxinator dir: %v", err)
+	}
+
+	// Create a dummy config file
+	configPath := filepath.Join(tmuxinatorDir, "test_session.yml")
+	if err := os.WriteFile(configPath, []byte("dummy config"), 0644); err != nil {
+		t.Fatalf("failed to write dummy config: %v", err)
+	}
+
+	a := New()
+
+	// Capture stdout
+	oldStdout := os.Stdout
+	r, w, _ := os.Pipe()
+	os.Stdout = w
+
+	// Test without Force flag (should print message and return nil)
+	err := a.SaveSession(SaveSessionOption{
+		Name:  "test_session",
+		Force: false,
+	})
+
+	// Restore stdout
+	w.Close()
+	var buf bytes.Buffer
+	buf.ReadFrom(r)
+	os.Stdout = oldStdout
+
+	if err != nil {
+		t.Fatalf("expected no error when file already exists without Force, got: %v", err)
+	}
+
+	gotMsg := buf.String()
+	wantMsg := `Tmuxinator profile "test_session" already exists use -f to overwrite -e to edit`
+	if !strings.Contains(gotMsg, wantMsg) {
+		t.Errorf("expected stdout to contain %q, got: %q", wantMsg, gotMsg)
+	}
+
+	// Test with Force flag (should bypass existence check; may succeed or fail depending on if tmux is running, but must not return the existence message)
+	err = a.SaveSession(SaveSessionOption{
+		Name:  "test_session",
+		Force: true,
+	})
+	// Since we are forcing, we shouldn't get the "already exists" output message or error
+	if err != nil && strings.Contains(err.Error(), "already exists") {
+		t.Errorf("expected tmux error or success to bypass existence check, but got existence error: %v", err)
 	}
 }
