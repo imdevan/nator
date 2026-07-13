@@ -4,7 +4,7 @@
 name = "nator"
 package_name = "nator"
 module = "github.com/nator"
-description = "A simple cli to create tmuxinator yml files for your current tmux sessionn"
+description = "A simple cli to create tmuxinator yml files for your current tmux session"
 short = "Tmuxinator-nator"
 version = "0.3.0"
 homepage = "https://devan.gg/nator"
