@@ -1,0 +1,7 @@
+name: {{.Name}}
+root: {{.Root}}
+
+windows:
+{{- range .Windows}}
+  - {{.Name}}{{if .Command}}: {{.Command}}{{else}}:{{end}}
+{{- end}}
