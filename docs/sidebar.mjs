@@ -20,7 +20,6 @@ const sidebar = [
     { label: 'nator', link: '/commands/nator' },
 
   ] },
-  { label: 'Configuration', link: '/configuration' },
 ];
 
 const isProduction = process.env.NODE_ENV === 'production';
