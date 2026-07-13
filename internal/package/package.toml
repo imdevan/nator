@@ -1,14 +1,14 @@
 # Package information - source of truth for project metadata
 # Run just sync after modifying this file
 
-name = "go-cli-simple"
-package_name = "go-cli-simple"
-module = "github.com/go-cli-simple"
-description = "A simple generic CLI tool template built with Go, Cobra, and Bubble Tea. This simple provides a foundation for building interactive command-line applications with a clean architecture and modern UI components."
-short = "A generic CLI tool simple"
+name = "nator"
+package_name = "nator"
+module = "github.com/nator"
+description = "A simple cli to create tmuxinator yml files for your current tmux sessionn"
+short = "Tmuxinator-nator"
 version = "0.3.0"
-homepage = "https://devan.gg/go-cli-simple"
-repository = "https://github.com/imdevan/go-cli-simple/"
+homepage = "https://devan.gg/nator"
+repository = "https://github.com/imdevan/nator/"
 author = "hi@devan.gg"
 docs_site = "https://devan.gg"
-docs_base = "/go-cli-simple"
+docs_base = "/nator"
