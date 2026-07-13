@@ -1,4 +1,4 @@
-module github.com/go-cli-simple
+module github.com/nator
 
 go 1.25.6
 
