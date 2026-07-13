@@ -198,4 +198,24 @@ func TestSaveSessionFileExists(t *testing.T) {
 	if err != nil && strings.Contains(err.Error(), "already exists") {
 		t.Errorf("expected tmux error or success to bypass existence check, but got existence error: %v", err)
 	}
+
+	// Test with Edit: true and Force: false (should open in editor and return nil)
+	// We'll set VISUAL to "true" command which does nothing and returns 0 exit code
+	oldVisual := os.Getenv("VISUAL")
+	oldEditor := os.Getenv("EDITOR")
+	os.Setenv("VISUAL", "true")
+	os.Setenv("EDITOR", "")
+	defer func() {
+		os.Setenv("VISUAL", oldVisual)
+		os.Setenv("EDITOR", oldEditor)
+	}()
+
+	err = a.SaveSession(SaveSessionOption{
+		Name:  "test_session",
+		Edit:  true,
+		Force: false,
+	})
+	if err != nil {
+		t.Fatalf("expected no error when opening existing file in editor, got: %v", err)
+	}
 }

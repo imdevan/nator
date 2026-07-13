@@ -50,6 +50,13 @@ func (a *App) SaveSession(opt SaveSessionOption) error {
 		}
 		configPath := filepath.Join(homeDir, ".config", "tmuxinator", fmt.Sprintf("%s.yml", opt.Name))
 		if _, err := os.Stat(configPath); err == nil && !opt.Force {
+			if opt.Edit {
+				ed := editor.New("")
+				if err := ed.Open(configPath); err != nil {
+					return fmt.Errorf("failed to open editor: %w", err)
+				}
+				return nil
+			}
 			fmt.Printf("Tmuxinator profile %q already exists use -f to overwrite -e to edit\n", opt.Name)
 			return nil
 		}
