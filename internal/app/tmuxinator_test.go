@@ -1,7 +1,9 @@
 package app
 
 import (
+	"bytes"
 	"testing"
+	"text/template"
 )
 
 func TestFormatCommandLine(t *testing.T) {
@@ -68,7 +70,9 @@ func TestIsShell(t *testing.T) {
 		want bool
 	}{
 		{"zsh", true},
+		{"-zsh", true},
 		{"bash", true},
+		{"-bash", true},
 		{"sh", true},
 		{"fish", true},
 		{"nu", true},
@@ -81,5 +85,53 @@ func TestIsShell(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("isShell(%q) = %t; want %t", tt.name, got, tt.want)
 		}
+	}
+}
+
+func TestTemplateRendering(t *testing.T) {
+	sessionInfo := SessionInfo{
+		Name: "test_multi",
+		Root: "/home/devy/workspace",
+		Windows: []WindowInfo{
+			{
+				Name:    "single",
+				Command: "nvim",
+			},
+			{
+				Name:   "multi",
+				Layout: "main-vertical",
+				Panes: []string{
+					"lazygit",
+					"bun run dev",
+				},
+			},
+		},
+	}
+
+	tmpl, err := template.New("tmuxinator").Parse(tmuxinatorTemplate)
+	if err != nil {
+		t.Fatalf("failed to parse template: %v", err)
+	}
+
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, sessionInfo); err != nil {
+		t.Fatalf("failed to execute template: %v", err)
+	}
+
+	got := buf.String()
+	want := `name: test_multi
+root: /home/devy/workspace
+
+windows:
+  - single: nvim
+  - multi:
+      layout: main-vertical
+      panes:
+        - lazygit
+        - bun run dev
+`
+
+	if got != want {
+		t.Errorf("got template output:\n%q\nwant:\n%q", got, want)
 	}
 }

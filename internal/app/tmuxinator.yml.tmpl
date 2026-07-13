@@ -3,5 +3,13 @@ root: {{.Root}}
 
 windows:
 {{- range .Windows}}
-  - {{.Name}}{{if .Command}}: {{.Command}}{{else}}:{{end}}
+{{- if .Panes}}
+  - {{.Name}}:
+      layout: {{.Layout}}
+      panes:
+        {{- range .Panes}}
+        - {{.}}{{end}}
+{{- else}}
+  - {{.Name}}:{{if .Command}} {{.Command}}{{end}}
+{{- end}}
 {{- end}}

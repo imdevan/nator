@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"text/template"
@@ -21,6 +22,8 @@ var tmuxinatorTemplate string
 type WindowInfo struct {
 	Name    string
 	Command string
+	Layout  string
+	Panes   []string
 }
 
 // SessionInfo holds all session details for the template.
@@ -45,41 +48,98 @@ func (a *App) SaveSession(opt SaveSessionOption) error {
 		return fmt.Errorf("could not detect current tmux session: %w", err)
 	}
 
-	// 2. List windows in the session
-	windows, err := listWindows(sessionName)
+	// 2. List all panes in the session
+	panes, err := listPanes(sessionName)
 	if err != nil {
-		return fmt.Errorf("failed to list tmux windows: %w", err)
+		return fmt.Errorf("failed to list tmux panes: %w", err)
 	}
 
-	if len(windows) == 0 {
-		return fmt.Errorf("no windows found in tmux session %q", sessionName)
+	if len(panes) == 0 {
+		return fmt.Errorf("no panes found in tmux session %q", sessionName)
 	}
 
-	// 3. Determine session root (using first window's path as default)
-	sessionRoot := windows[0].currentPath
+	// 3. Group panes by windowIndex
+	type windowGroup struct {
+		index  int
+		name   string
+		layout string
+		panes  []tmuxPane
+	}
+	groupsMap := make(map[int]*windowGroup)
+	var windowIndices []int
+
+	for _, p := range panes {
+		g, exists := groupsMap[p.windowIndex]
+		if !exists {
+			g = &windowGroup{
+				index:  p.windowIndex,
+				name:   p.windowName,
+				layout: p.windowLayout,
+			}
+			groupsMap[p.windowIndex] = g
+			windowIndices = append(windowIndices, p.windowIndex)
+		}
+		g.panes = append(g.panes, p)
+	}
+
+	// Sort windowIndices to preserve window order
+	sort.Ints(windowIndices)
+
+	// Sort each window's panes by paneIndex
+	for _, g := range groupsMap {
+		sort.Slice(g.panes, func(i, j int) bool {
+			return g.panes[i].paneIndex < g.panes[j].paneIndex
+		})
+	}
+
+	// Determine session root (using the first window's first pane path as default)
+	firstWindowIndex := windowIndices[0]
+	sessionRoot := groupsMap[firstWindowIndex].panes[0].currentPath
 
 	// 4. Construct WindowInfo items
 	var yamlWindows []WindowInfo
-	for _, w := range windows {
-		// Resolve foreground command running in the window's active pane
-		cmdStr := getPaneCommand(w.panePID, w.currentCommand)
+	for _, wIdx := range windowIndices {
+		g := groupsMap[wIdx]
 
-		// Formulate tmuxinator command
-		var finalCmd string
-		if w.currentPath == sessionRoot {
-			finalCmd = cmdStr
-		} else {
-			if cmdStr == "" {
-				finalCmd = fmt.Sprintf("cd %s", escapePath(w.currentPath))
+		if len(g.panes) == 1 {
+			p := g.panes[0]
+			cmdStr := getPaneCommand(p.panePID, p.currentCommand)
+			var finalCmd string
+			if p.currentPath == sessionRoot {
+				finalCmd = cmdStr
 			} else {
-				finalCmd = fmt.Sprintf("cd %s && %s", escapePath(w.currentPath), cmdStr)
+				if cmdStr == "" {
+					finalCmd = fmt.Sprintf("cd %s", escapePath(p.currentPath))
+				} else {
+					finalCmd = fmt.Sprintf("cd %s && %s", escapePath(p.currentPath), cmdStr)
+				}
 			}
+			yamlWindows = append(yamlWindows, WindowInfo{
+				Name:    formatYAMLString(g.name),
+				Command: formatYAMLString(finalCmd),
+			})
+		} else {
+			var yamlPanes []string
+			for _, p := range g.panes {
+				cmdStr := getPaneCommand(p.panePID, p.currentCommand)
+				var finalCmd string
+				if p.currentPath == sessionRoot {
+					finalCmd = cmdStr
+				} else {
+					if cmdStr == "" {
+						finalCmd = fmt.Sprintf("cd %s", escapePath(p.currentPath))
+					} else {
+						finalCmd = fmt.Sprintf("cd %s && %s", escapePath(p.currentPath), cmdStr)
+					}
+				}
+				yamlPanes = append(yamlPanes, formatYAMLString(finalCmd))
+			}
+			yamlWindows = append(yamlWindows, WindowInfo{
+				Name:   formatYAMLString(g.name),
+				Layout: formatYAMLString(g.layout),
+				Panes:  yamlPanes,
+			})
 		}
-
-		yamlWindows = append(yamlWindows, WindowInfo{
-			Name:    formatYAMLString(w.name),
-			Command: formatYAMLString(finalCmd),
-		})
 	}
 
 	sessionInfo := SessionInfo{
@@ -130,9 +190,11 @@ func (a *App) SaveSession(opt SaveSessionOption) error {
 	return nil
 }
 
-type tmuxWindow struct {
-	index          int
-	name           string
+type tmuxPane struct {
+	windowIndex    int
+	windowName     string
+	windowLayout   string
+	paneIndex      int
 	currentPath    string
 	currentCommand string
 	panePID        int
@@ -148,9 +210,9 @@ func getCurrentSessionName() (string, error) {
 	return strings.TrimSpace(out.String()), nil
 }
 
-func listWindows(sessionName string) ([]tmuxWindow, error) {
-	formatStr := "#{window_index}\t#{window_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}"
-	cmd := exec.Command("tmux", "list-windows", "-t", sessionName, "-F", formatStr)
+func listPanes(sessionName string) ([]tmuxPane, error) {
+	formatStr := "#{window_index}\t#{window_name}\t#{window_layout}\t#{pane_index}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}"
+	cmd := exec.Command("tmux", "list-panes", "-s", "-t", sessionName, "-F", formatStr)
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	if err := cmd.Run(); err != nil {
@@ -158,33 +220,39 @@ func listWindows(sessionName string) ([]tmuxWindow, error) {
 	}
 
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-	var windows []tmuxWindow
+	var panes []tmuxPane
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
 		}
 		parts := strings.Split(line, "\t")
-		if len(parts) < 5 {
+		if len(parts) < 7 {
 			continue
 		}
-		idx, err := strconv.Atoi(parts[0])
+		wIdx, err := strconv.Atoi(parts[0])
 		if err != nil {
 			continue
 		}
-		pid, err := strconv.Atoi(parts[4])
+		pIdx, err := strconv.Atoi(parts[3])
 		if err != nil {
 			continue
 		}
-		windows = append(windows, tmuxWindow{
-			index:          idx,
-			name:           parts[1],
-			currentPath:    parts[2],
-			currentCommand: parts[3],
+		pid, err := strconv.Atoi(parts[6])
+		if err != nil {
+			continue
+		}
+		panes = append(panes, tmuxPane{
+			windowIndex:    wIdx,
+			windowName:     parts[1],
+			windowLayout:   parts[2],
+			paneIndex:      pIdx,
+			currentPath:    parts[4],
+			currentCommand: parts[5],
 			panePID:        pid,
 		})
 	}
-	return windows, nil
+	return panes, nil
 }
 
 func getForegroundPID(panePID int) (int, error) {
@@ -250,6 +318,7 @@ func sanitizeCommand(cmd string) string {
 
 func isShell(name string) bool {
 	name = strings.ToLower(name)
+	name = strings.TrimPrefix(name, "-")
 	switch name {
 	case "zsh", "bash", "sh", "fish", "nu", "ash", "csh", "tcsh", "tmux", "zsh-new":
 		return true
