@@ -123,7 +123,7 @@ func (a *App) SaveSession(opt SaveSessionOption) error {
 
 		if len(g.panes) == 1 {
 			p := g.panes[0]
-			cmdStr := getPaneCommand(p.panePID, p.currentCommand)
+			cmdStr := getPaneCommand(p.panePID, p.currentCommand, opt.Name)
 			var finalCmd string
 			if p.currentPath == sessionRoot {
 				finalCmd = cmdStr
@@ -141,7 +141,7 @@ func (a *App) SaveSession(opt SaveSessionOption) error {
 		} else {
 			var yamlPanes []string
 			for _, p := range g.panes {
-				cmdStr := getPaneCommand(p.panePID, p.currentCommand)
+				cmdStr := getPaneCommand(p.panePID, p.currentCommand, opt.Name)
 				var finalCmd string
 				if p.currentPath == sessionRoot {
 					finalCmd = cmdStr
@@ -295,15 +295,77 @@ func getForegroundPID(panePID int) (int, error) {
 	return tpgid, nil
 }
 
-func getPaneCommand(panePID int, currentCmd string) string {
+func isCircularCommand(cmdStr string, args []string, ymlName string) bool {
+	ymlName = strings.TrimSpace(ymlName)
+	var ymlFile string
+	if ymlName != "" {
+		ymlFile = ymlName + ".yml"
+	}
+
+	if len(args) == 0 && cmdStr != "" {
+		args = strings.Fields(cmdStr)
+	}
+
+	if len(args) == 0 {
+		return false
+	}
+
+	isNator := func(token string) bool {
+		base := filepath.Base(token)
+		return base == "nator"
+	}
+
+	isYml := func(token string) bool {
+		if ymlName == "" {
+			return false
+		}
+		base := filepath.Base(token)
+		return base == ymlName || base == ymlFile
+	}
+
+	exe := args[0]
+	if isNator(exe) || isYml(exe) {
+		return true
+	}
+
+	if filepath.Base(exe) == "tmuxinator" {
+		for _, arg := range args[1:] {
+			if isYml(arg) || arg == ymlName {
+				return true
+			}
+		}
+	}
+
+	for _, arg := range args[1:] {
+		if isYml(arg) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func getPaneCommand(panePID int, currentCmd string, ymlName string) string {
+	if isCircularCommand(currentCmd, nil, ymlName) {
+		return ""
+	}
+
 	tpgid, err := getForegroundPID(panePID)
 	if err != nil || tpgid <= 0 {
-		return sanitizeCommand(currentCmd)
+		cmd := sanitizeCommand(currentCmd)
+		if isCircularCommand(cmd, nil, ymlName) {
+			return ""
+		}
+		return cmd
 	}
 
 	cmdlineBytes, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", tpgid))
 	if err != nil || len(cmdlineBytes) == 0 {
-		return sanitizeCommand(currentCmd)
+		cmd := sanitizeCommand(currentCmd)
+		if isCircularCommand(cmd, nil, ymlName) {
+			return ""
+		}
+		return cmd
 	}
 
 	parts := bytes.Split(cmdlineBytes, []byte{0})
@@ -315,7 +377,15 @@ func getPaneCommand(panePID int, currentCmd string) string {
 	}
 
 	if len(args) == 0 {
-		return sanitizeCommand(currentCmd)
+		cmd := sanitizeCommand(currentCmd)
+		if isCircularCommand(cmd, nil, ymlName) {
+			return ""
+		}
+		return cmd
+	}
+
+	if isCircularCommand("", args, ymlName) {
+		return ""
 	}
 
 	cmdName := filepath.Base(args[0])

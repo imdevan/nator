@@ -219,3 +219,138 @@ func TestSaveSessionFileExists(t *testing.T) {
 		t.Fatalf("expected no error when opening existing file in editor, got: %v", err)
 	}
 }
+
+func TestIsCircularCommand(t *testing.T) {
+	tests := []struct {
+		name     string
+		cmdStr   string
+		args     []string
+		ymlName  string
+		expected bool
+	}{
+		{
+			name:     "nator standalone",
+			cmdStr:   "nator",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "nator with args",
+			cmdStr:   "nator work",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "nator path",
+			cmdStr:   "/usr/local/bin/nator work",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "yml file standalone",
+			cmdStr:   "work.yml",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "yml file path",
+			cmdStr:   "./work.yml",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "bash running yml file",
+			cmdStr:   "bash work.yml",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "tmuxinator running ymlName",
+			cmdStr:   "tmuxinator start work",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "tmuxinator running yml file",
+			cmdStr:   "tmuxinator start work.yml",
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "unrelated command",
+			cmdStr:   "vim work.go",
+			ymlName:  "work",
+			expected: false,
+		},
+		{
+			name:     "unrelated command containing nator in word",
+			cmdStr:   "go build -o bin/nator",
+			ymlName:  "work",
+			expected: false,
+		},
+		{
+			name:     "args: nator standalone",
+			args:     []string{"nator"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: nator with args",
+			args:     []string{"nator", "work"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: nator path",
+			args:     []string{"/usr/local/bin/nator", "work"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: yml file standalone",
+			args:     []string{"work.yml"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: yml file path",
+			args:     []string{"./work.yml"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: bash running yml file",
+			args:     []string{"bash", "work.yml"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: tmuxinator running ymlName",
+			args:     []string{"tmuxinator", "start", "work"},
+			ymlName:  "work",
+			expected: true,
+		},
+		{
+			name:     "args: unrelated command",
+			args:     []string{"vim", "work.go"},
+			ymlName:  "work",
+			expected: false,
+		},
+		{
+			name:     "args: unrelated command containing nator in word",
+			args:     []string{"go", "build", "-o", "bin/nator"},
+			ymlName:  "work",
+			expected: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isCircularCommand(tt.cmdStr, tt.args, tt.ymlName)
+			if got != tt.expected {
+				t.Errorf("isCircularCommand(%q, %v, %q) = %t; expected %t", tt.cmdStr, tt.args, tt.ymlName, got, tt.expected)
+			}
+		})
+	}
+}
+
