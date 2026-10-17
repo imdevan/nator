@@ -146,4 +146,4 @@ publish-aur version="": build
 publish version="": build
 	{{cli_pack}} publish all {{version}}
 
-
+deploy: build update publish
