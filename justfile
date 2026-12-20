@@ -9,6 +9,9 @@ PACKAGE_CMD := "./cmd/" + PACKAGE
 cli_docs := "bin/go-cli-docs"
 cli_pack := "bin/go-cli-package"
 
+default:
+	@just --choose
+
 # Install and cache docs tool
 #   Get the version 
 #   Print the version 
